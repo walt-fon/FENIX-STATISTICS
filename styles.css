@@ -1,0 +1,135 @@
+:root {
+    --action-gold: #facc15;
+    --dark-card: #1e293b;
+    --success-green: #22c55e;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #0f172a;
+    color: #f8fafc;
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+.stats-font {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+}
+
+.nav-tab {
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #94a3b8;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.nav-tab.active {
+    background: var(--action-gold);
+    color: #000;
+    border-color: var(--action-gold);
+    font-weight: 900;
+    box-shadow: 0 0 15px rgba(250, 204, 21, 0.2);
+}
+
+.card {
+    background: var(--dark-card);
+    border: 1px solid #334155;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+@media (min-width: 768px) {
+    .stat-value {
+        font-size: 2.5rem;
+    }
+}
+
+th {
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.custom-select {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 0.5rem;
+    padding: 0.6rem;
+    font-size: 0.85rem;
+    color: white;
+    width: 100%;
+    outline: none;
+}
+
+.history-scroll::-webkit-scrollbar {
+    width: 4px;
+}
+
+.history-scroll::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 10px;
+}
+
+.highlight-max {
+    text-decoration: underline;
+    text-decoration-color: #facc15;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Ajuste Matriz */
+.matrix-container {
+    display: grid;
+    overflow: auto;
+    border: 1px solid #334155;
+    background: #0f172a;
+    max-width: 100%;
+}
+
+.matrix-cell {
+    min-width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    border: 0.5px solid #1e293b;
+}
+
+.matrix-header {
+    background: #1e293b;
+    color: #94a3b8;
+    font-size: 8px;
+    font-weight: 900;
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+    padding: 5px;
+    min-width: 45px;
+}
+
+.matrix-row-label {
+    background: #1e293b;
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 5px;
+    text-align: right;
+    white-space: nowrap;
+    min-width: 100px;
+    position: sticky;
+    left: 0;
+    z-index: 10;
+}

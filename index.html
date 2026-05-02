@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats FC Elite | Pro Dashboard</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header class="bg-slate-950 border-b-4 border-yellow-500 p-4 md:p-6 shadow-2xl sticky top-0 z-[100]">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-yellow-500 text-black px-3 py-1 skew-x-[-15deg] font-black text-xl stats-font italic">
+                    Statistics</div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-tighter italic">FENIX <span
+                        class="text-yellow-400">FC</span></h1>
+            </div>
+            <div class="flex gap-2 w-full md:w-auto">
+                <button onclick="clearFilters()"
+                    class="flex-1 md:flex-none bg-slate-800 hover:bg-slate-700 text-white px-6 py-2.5 rounded-lg text-xs font-black transition-all uppercase italic border border-slate-700 shadow-xl active:scale-95">🧹
+                    CLEAR FILTERS</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="bg-slate-900 border-b border-slate-800 p-4 md:p-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Torneo</label>
+                <select id="filter-torneo" onchange="actualizarFiltrosCascada('torneo')" class="custom-select"></select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Rival</label>
+                <select id="filter-rival" onchange="actualizarFiltrosCascada('rival')" class="custom-select"></select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Tipo de Partido</label>
+                <select id="filter-tipo" onchange="procesarYMostrar()" class="custom-select"></select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Préstamos</label>
+                <select id="filter-prestamos" onchange="procesarYMostrar()" class="custom-select">
+                    <option value="SIN">Sin jugadores prestados</option>
+                    <option value="CON">Con jugadores prestados</option>
+                    <option value="AMBOS">Ambos</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-[10px] font-black text-slate-500 uppercase block mb-1">Fecha</label>
+                <div class="flex flex-col gap-2">
+                    <div class="flex gap-2">
+                        <select id="filter-date-type" onchange="toggleDateType()"
+                            class="custom-select w-1/3 text-[10px] px-1 py-1">
+                            <option value="mes">Mes/Año</option>
+                            <option value="rango">Rango</option>
+                        </select>
+                        <select id="filter-fecha" onchange="procesarYMostrar()" class="custom-select w-2/3"></select>
+                    </div>
+                    <div id="filter-rango" class="hidden flex gap-2">
+                        <input type="date" id="date-start" onchange="procesarYMostrar()"
+                            class="custom-select w-1/2 text-[9px] px-1 py-1 text-slate-400">
+                        <input type="date" id="date-end" onchange="procesarYMostrar()"
+                            class="custom-select w-1/2 text-[9px] px-1 py-1 text-slate-400">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav
+        class="bg-slate-900 border-b border-slate-800 shadow-lg sticky top-[132px] md:top-[88px] z-[90] py-3 overflow-x-auto no-scrollbar">
+        <div class="max-w-7xl mx-auto flex gap-2 px-4">
+            <button onclick="switchTab('equipo')" id="tab-equipo"
+                class="nav-tab active px-5 py-2.5 text-[10px] font-black uppercase tracking-widest">📊 Equipo</button>
+            <button onclick="switchTab('jugadores')" id="tab-jugadores"
+                class="nav-tab px-5 py-2.5 text-[10px] font-black uppercase tracking-widest">🏃 Squad Stats</button>
+            <button onclick="switchTab('perfil')" id="tab-perfil"
+                class="nav-tab px-5 py-2.5 text-[10px] font-black uppercase tracking-widest">👤 Individual
+                Performance</button>
+            <button onclick="switchTab('chemistry')" id="tab-chemistry"
+                class="nav-tab px-5 py-2.5 text-[10px] font-black uppercase tracking-widest">🧪 Team Chemistry</button>
+            <button onclick="switchTab('history')" id="tab-history"
+                class="nav-tab px-5 py-2.5 text-[10px] font-black uppercase tracking-widest">🗓️ Match Records</button>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto p-4 md:p-10">
+
+        <!-- Equipo View -->
+        <section id="view-equipo" class="space-y-6 md:space-y-8">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-3 md:gap-4 text-center">
+                <div class="card p-4 rounded-xl">
+                    <p class="text-[8px] font-black text-slate-400 uppercase">Played</p><span id="team-games"
+                        class="stat-value text-white">0</span>
+                </div>
+                <div class="card p-4 rounded-xl">
+                    <p class="text-[8px] font-black text-green-400 uppercase">WINS</p><span id="team-wins"
+                        class="stat-value text-green-400">0</span>
+                </div>
+                <div class="card p-4 rounded-xl">
+                    <p class="text-[8px] font-black text-yellow-400 uppercase">DRAWS</p><span id="team-draws"
+                        class="stat-value text-yellow-400">0</span>
+                </div>
+                <div class="card p-4 rounded-xl">
+                    <p class="text-[8px] font-black text-red-400 uppercase">LOSSES</p><span id="team-loss"
+                        class="stat-value text-red-400">0</span>
+                </div>
+                <div class="card p-4 rounded-xl">
+                    <p class="text-[8px] font-black text-green-400 uppercase italic">GF</p><span id="team-gf-total"
+                        class="stat-value text-green-400">0</span>
+                </div>
+                <div class="card p-4 rounded-xl">
+                    <p class="text-[8px] font-black text-red-400 uppercase italic">GC</p><span id="team-gc-total"
+                        class="stat-value text-red-400">0</span>
+                </div>
+                <div class="card p-4 rounded-xl bg-green-500/10">
+                    <p class="text-[8px] font-black text-green-400 uppercase">Best Win Streak</p><span id="streak-win"
+                        class="stat-value text-green-500">0</span>
+                </div>
+                <div class="card p-4 rounded-xl bg-red-500/10">
+                    <p class="text-[8px] font-black text-red-400 uppercase">Worst Loss Streak</p><span id="streak-loss"
+                        class="stat-value text-red-500">0</span>
+                </div>
+                <div class="card p-4 rounded-xl border-l-4 border-slate-700">
+                    <p class="text-[8px] font-black text-slate-400 uppercase">EFF%</p><span id="team-eff"
+                        class="stat-value text-white">0%</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="card p-6 rounded-2xl">
+                    <h2 class="text-lg font-bold mb-4 italic"><span
+                            class="w-1.5 h-6 bg-yellow-500 rounded-full inline-block mr-2"></span> Tournament Type</h2>
+                    <div id="charts-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+                <div class="card p-6 rounded-2xl overflow-hidden flex flex-col h-[400px]">
+                    <h2 class="text-lg font-bold mb-4 italic"><span
+                            class="w-1.5 h-6 bg-green-500 rounded-full inline-block mr-2"></span> Last Matches</h2>
+                    <div id="match-history" class="space-y-3 history-scroll overflow-y-auto pr-2"></div>
+                </div>
+            </div>
+            <div class="card p-6 rounded-2xl">
+                <h2 class="text-lg font-bold mb-4 italic"><span
+                        class="w-1.5 h-6 bg-blue-500 rounded-full inline-block mr-2"></span> Frequent Venues</h2>
+                <div id="lugar-stats" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 md:gap-4"></div>
+            </div>
+        </section>
+
+        <!-- Jugadores View -->
+        <section id="view-jugadores" class="hidden space-y-6">
+            <div class="flex justify-center mb-6">
+                <div class="bg-slate-800 p-2 rounded-xl border border-slate-700 flex items-center gap-4">
+                    <label class="stats-font text-[10px] text-slate-400 font-black uppercase">Filter Tops By:</label>
+                    <select id="global-squad-filter" onchange="mostrarJugadores()"
+                        class="bg-slate-900 text-xs font-black text-yellow-500 p-2 rounded outline-none border border-slate-700">
+                        <option value="total">Total Counts</option>
+                        <option value="avg">Match Average</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="space-y-3">
+                    <h3
+                        class="stats-font text-green-400 font-bold italic text-xs tracking-widest border-b border-green-500/20 pb-2">
+                        Top Goal Contributions</h3>
+                    <div id="podium-contrib" class="space-y-2"></div>
+                </div>
+                <div class="space-y-3">
+                    <h3
+                        class="stats-font text-yellow-400 font-bold italic text-xs tracking-widest border-b border-yellow-500/20 pb-2">
+                        Top Scorers</h3>
+                    <div id="podium-goles" class="space-y-2"></div>
+                </div>
+                <div class="space-y-3">
+                    <h3
+                        class="stats-font text-blue-400 font-bold italic text-xs tracking-widest border-b border-blue-500/20 pb-2">
+                        Top Assists</h3>
+                    <div id="podium-asist" class="space-y-2"></div>
+                </div>
+            </div>
+            <div class="card rounded-2xl overflow-hidden shadow-2xl">
+                <div class="p-4 md:p-6 bg-slate-800/50 border-b border-slate-700">
+                    <h2 class="text-md md:text-xl font-bold stats-font italic">Individual Performance</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs md:text-sm">
+                        <thead class="bg-slate-900/80 text-[9px] font-black uppercase tracking-widest text-slate-400">
+                            <tr>
+                                <th onclick="ordenarTabla('nombre')" class="px-4 py-5">Player</th>
+                                <th onclick="ordenarTabla('pj')" class="px-4 text-center">PJ</th>
+                                <th onclick="ordenarTabla('wr')" class="px-4 text-center">W/R</th>
+                                <th onclick="ordenarTabla('goles')" class="px-4 text-center text-yellow-400">G</th>
+                                <th onclick="ordenarTabla('asist')" class="px-4 text-center text-blue-400">A</th>
+                                <th onclick="ordenarTabla('effG')" class="px-4 text-center">G/P</th>
+                                <th onclick="ordenarTabla('effA')" class="px-4 text-center">A/P</th>
+                                <th onclick="ordenarTabla('puncP')" class="px-4 text-center">🕒 %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="player-table" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Perfil View -->
+        <section id="view-perfil" class="hidden space-y-6">
+            <div class="max-w-5xl mx-auto space-y-6">
+                <div class="card p-6 rounded-2xl flex flex-col md:flex-row items-center gap-6">
+                    <div class="flex-grow w-full">
+                        <label class="text-[9px] font-black text-slate-500 uppercase block mb-1">Select Player</label>
+                        <select id="select-perfil" onchange="mostrarPerfilIndividual()"
+                            class="custom-select text-lg font-bold stats-font"></select>
+                    </div>
+                    <div id="badge-portero" class="hidden bg-blue-600 px-6 py-3 rounded-lg text-center">
+                        <p class="text-[8px] font-black text-blue-100 uppercase">Clean Sheets</p>
+                        <p id="clean-sheets-count" class="text-2xl font-black italic">0</p>
+                    </div>
+                </div>
+
+                <div id="perfil-info-default"
+                    class="card p-12 rounded-2xl text-center text-slate-500 italic stats-font">Select a player to view
+                    report...</div>
+
+                <div id="perfil-dynamic-data" class="hidden space-y-6">
+                    <div id="perfil-content" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+
+                    <div class="card p-6 rounded-2xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="stats-font text-sm font-bold text-slate-400 italic">📈 Trend Analysis</h3>
+                            <select id="trend-filter" onchange="drawTrendChart()"
+                                class="bg-slate-900 text-[10px] font-black text-yellow-500 border border-slate-700 p-1 rounded">
+                                <option value="wr">Win Rate Tendency</option>
+                                <option value="goles">Goals Tendency</option>
+                                <option value="asist">Assists Tendency</option>
+                            </select>
+                        </div>
+                        <div id="trend-chart" style="width: 100%; height: 300px;"></div>
+                    </div>
+
+                    <div id="portero-stats-extra"
+                        class="hidden card p-4 border-l-4 border-red-500 bg-red-500/5 text-center">
+                        <p class="text-[9px] font-black text-red-400 uppercase mb-1">Avg Goals Against</p>
+                        <p id="avg-gc-perfil" class="text-2xl font-black stats-font text-white">0.00</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="card p-4 rounded-xl flex flex-col items-center">
+                            <h3 class="stats-font text-[10px] text-slate-400 mb-2 italic">Results</h3>
+                            <div id="player-result-chart" style="width: 100%; height: 180px;"></div>
+                        </div>
+                        <div class="card p-4 rounded-xl flex flex-col items-center">
+                            <h3 class="stats-font text-[10px] text-yellow-500 mb-2 italic">Goal Parts</h3>
+                            <div id="player-goals-chart" style="width: 100%; height: 180px;"></div>
+                            <div id="goal-parts-list" class="mt-2 text-[10px] w-full"></div>
+                        </div>
+                        <div class="card p-4 rounded-xl">
+                            <h3 class="stats-font text-[10px] text-blue-400 mb-3 border-b border-slate-700 pb-1 italic">
+                                Partner Connection</h3>
+                            <div id="asistencias-detalle"
+                                class="space-y-2 max-h-[140px] overflow-y-auto history-scroll"></div>
+                        </div>
+                    </div>
+                    <div class="card rounded-2xl overflow-hidden shadow-xl">
+                        <table class="w-full text-[10px] text-left">
+                            <thead class="bg-slate-900 text-slate-500 uppercase font-black">
+                                <tr>
+                                    <th class="px-3 py-3">Rival</th>
+                                    <th class="px-2 py-3 text-center">PJ</th>
+                                    <th class="px-2 py-3 text-center text-yellow-500">G</th>
+                                    <th class="px-2 py-3 text-center text-blue-500">A</th>
+                                    <th class="px-2 py-3 text-center">V-E-D</th>
+                                </tr>
+                            </thead>
+                            <tbody id="perfil-rivals-table" class="divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chemistry View -->
+        <section id="view-chemistry" class="hidden space-y-6">
+            <div class="card p-6 rounded-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                    <h2 class="stats-font text-lg font-bold text-yellow-400 italic">Interdependence Matrix</h2>
+                    <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+                        <select id="matrix-metric-filter" onchange="renderChemistryMatrix()"
+                            class="custom-select w-full sm:w-48">
+                            <option value="wr">Win Rate</option>
+                            <option value="aportes">Efectividad de Conexión</option>
+                            <option value="ga">Promedio Goles Recibidos</option>
+                            <option value="net">Net Rating</option>
+                            <option value="asist">Factor Asistencia Directa</option>
+                            <option value="general">Quimica General</option>
+                        </select>
+                        <select id="matrix-filter-player" onchange="renderChemistryMatrix()"
+                            class="custom-select w-full sm:w-48"></select>
+                    </div>
+                </div>
+
+                <div id="chemistry-top-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6"></div>
+
+                <div id="chemistry-matrix-wrapper" class="history-scroll bg-slate-950 p-2 rounded-xl"></div>
+
+                <div
+                    class="mt-6 p-4 bg-slate-900 border border-slate-700 rounded-xl text-[10px] text-slate-400 space-y-2">
+                    <p><b class="text-yellow-400">Win Rate:</b> % de victorias conjuntas. <span
+                            class="text-green-500">Verde ≥ 75%</span>, <span class="text-yellow-500">Amarillo ≥
+                            50%</span>.</p>
+                    <p><b class="text-yellow-400">Efectividad de Conexión:</b> Suma total de Goles y Asistencias de
+                        ambos jugadores en partidos compartidos. <span class="text-green-500">Verde ≥ 10</span>, <span
+                            class="text-yellow-500">Amarillo ≥ 5</span>.</p>
+                    <p><b class="text-yellow-400">Promedio de Goles Recibidos:</b> Promedio de GC por partido compartido
+                        (menor es mejor). <span class="text-green-500">Verde ≤ 1.5</span>, <span
+                            class="text-yellow-500">Amarillo ≤ 3.0</span>.</p>
+                    <p><b class="text-yellow-400">Net Rating:</b> Goles a Favor - Goles en Contra conjuntos. <span
+                            class="text-green-500">Verde > 0</span>, <span class="text-yellow-500">Amarillo = 0</span>.
+                    </p>
+                    <p><b class="text-yellow-400">Factor de Asistencia Directa:</b> Veces que se asistieron mutuamente
+                        para un gol. <span class="text-green-500">Verde ≥ 3</span>, <span
+                            class="text-yellow-500">Amarillo ≥ 1</span>.</p>
+                    <p><b class="text-yellow-400">Quimica General:</b> Ponderación integral de todos los factores anteriores. <span class="text-green-500">Verde ≥ 75%</span>, <span
+                            class="text-yellow-500">Amarillo ≥ 50%</span>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- History View -->
+        <section id="view-history" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="card rounded-2xl overflow-hidden h-[600px] flex flex-col">
+                    <div class="p-4 bg-slate-800 border-b border-slate-700 font-bold stats-font">Match Log</div>
+                    <div id="history-match-list" class="overflow-y-auto history-scroll flex-grow p-2 space-y-2"></div>
+                </div>
+                <div class="lg:col-span-2">
+                    <div id="history-placeholder"
+                        class="card h-full flex items-center justify-center text-slate-500 italic p-10 text-center tracking-widest">
+                        selecciona algun partido para ver su video e informacion</div>
+                    <div id="history-detail" class="hidden space-y-6">
+                        <div id="hist-header" class="card p-6 rounded-2xl border-l-8"></div>
+
+                        <div id="match-video-container" class="card p-6 rounded-2xl bg-slate-950">
+                            <h4 class="text-[10px] font-black text-slate-500 uppercase mb-4 tracking-widest italic">
+                                Video Footage</h4>
+                            <div id="video-action-area" class="w-full"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="card p-5 rounded-xl">
+                                <h4 class="text-yellow-400 stats-font font-bold mb-4 italic">Events</h4>
+                                <div id="hist-events"></div>
+                            </div>
+                            <div class="card p-5 rounded-xl">
+                                <h4 class="text-blue-400 stats-font font-bold mb-4 italic">Full Squad</h4>
+                                <div id="hist-squad" class="grid grid-cols-2 gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mt-12 mb-12 text-center pb-8">
+        <div class="inline-block px-10 py-4 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800 shadow-[0_10px_50px_rgba(0,0,0,0.5)]">
+            <p class="stats-font text-[10px] md:text-xs tracking-[0.3em] text-slate-500 font-black italic">
+                <span class="text-yellow-500 mr-1">©</span> Created_by_Engineer_Wal_2026
+            </p>
+        </div>
+    </footer>
+
+    <!-- Custom Scripts -->
+    <script src="scripts.js"></script>
+</body>
+
+</html>
